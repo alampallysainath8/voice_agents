@@ -5,9 +5,11 @@ from __future__ import annotations
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
+from openai import AuthenticationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.agent.ava_agent import AVAAgent
+from backend.app.api.routes.sessions import speak_in_session
 from backend.app.core.exceptions import ProviderConfigError
 from backend.app.db.models import VoiceSession
 from backend.app.db.session import get_db
@@ -44,7 +46,16 @@ async def chat_with_ava(
         reply, tool_calls = await agent.run_turn(session_id=sid, user_text=payload.message)
     except ProviderConfigError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except AuthenticationError as exc:
+        raise HTTPException(
+            status_code=401,
+            detail=(
+                "OpenAI rejected OPENAI_API_KEY (401). "
+                "Check your key in novamart-voice-ai/.env and restart the backend."
+            ),
+        ) from exc
 
     await support.log_transcript(sid, "assistant", reply)
+    await speak_in_session(sid, reply)
     return ChatMessageOut(session_id=sid, reply=reply, tool_calls=tool_calls)
 

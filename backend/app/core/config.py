@@ -58,9 +58,10 @@ class VADConfig(BaseModel):
 
 class TurnDetectionConfig(BaseModel):
     analyzer: str = "local_smart_turn_v3"
-    min_words_to_start: int = 2
+    smart_turn_stop_secs: float = 1.0
+    min_words_to_start: int = 1
     allow_interruptions: bool = True
-    mute_until_first_bot_complete: bool = True
+    mute_until_first_bot_complete: bool = False
     mute_during_function_call: bool = True
 
 

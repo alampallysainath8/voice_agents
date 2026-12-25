@@ -36,6 +36,15 @@ _active_bundles: dict[str, VoicePipelineBundle] = {}
 _background_tasks: set[asyncio.Task[Any]] = set()
 
 
+async def speak_in_session(session_id: str, text: str) -> bool:
+    """Queue a TTSSpeakFrame on an active WebRTC voice session, if present."""
+    bundle = _active_bundles.get(session_id)
+    if bundle is None or not text.strip():
+        return False
+    await bundle.worker.queue_frame(TTSSpeakFrame(text=text.strip()))
+    return True
+
+
 class WebRTCOfferIn(BaseModel):
     sdp: str
     type: str
@@ -116,13 +125,21 @@ async def end_session(
 
 async def _run_bundle(bundle: VoicePipelineBundle) -> None:
     session_id = bundle.session_id
+
+    @bundle.transport.event_handler("on_client_connected")
+    async def _on_client_connected(_transport: Any, _client: Any) -> None:
+        logger.bind(session_id=session_id).info("WebRTC client connected — sending AVA greeting.")
+        await bundle.worker.queue_frame(
+            TTSSpeakFrame(text="Hello! I'm AVA from NovaMart. How can I help you today?")
+        )
+
+    @bundle.transport.event_handler("on_client_disconnected")
+    async def _on_client_disconnected(_transport: Any, _client: Any) -> None:
+        logger.bind(session_id=session_id).info("WebRTC client disconnected — stopping pipeline.")
+        await bundle.worker.queue_frame(EndFrame())
+
     try:
         await bundle.runner.add_workers(bundle.worker)
-        await bundle.worker.queue_frame(
-            TTSSpeakFrame(
-                text="Hello! I'm AVA from NovaMart. How can I help you today?"
-            )
-        )
         await bundle.runner.run()
     except Exception as exc:
         logger.bind(session_id=session_id).error(f"Pipeline exited with error: {exc}")

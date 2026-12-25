@@ -47,6 +47,7 @@ def create_stt_service(settings: Settings) -> CartesiaSTTService:
         raise ProviderConfigError("CARTESIA_API_KEY is not configured in .env.")
     return CartesiaSTTService(
         api_key=settings.cartesia_api_key,
+        sample_rate=settings.voice.transport.audio_in_sample_rate,
         settings=CartesiaSTTService.Settings(
             model=settings.voice.stt.model,
             language=settings.voice.stt.language,
@@ -61,6 +62,7 @@ def create_tts_service(settings: Settings) -> AssemblyAITTSService:
         raise ProviderConfigError("ASSEMBLYAI_API_KEY is not configured in .env.")
     return AssemblyAITTSService(
         api_key=settings.assemblyai_api_key,
+        sample_rate=settings.voice.transport.audio_out_sample_rate,
         settings=AssemblyAITTSService.Settings(
             model=settings.voice.tts.model,
             voice=settings.voice.tts.voice,

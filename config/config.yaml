@@ -21,8 +21,8 @@ voice:
     service: CartesiaSTTService
     model: ink-whisper
     language: en
-    min_volume: 0.6
-    max_silence_duration_secs: 0.5
+    min_volume: 0.03
+    max_silence_duration_secs: 0.4
   tts:
     provider: assemblyai
     service: AssemblyAITTSService
@@ -30,14 +30,15 @@ voice:
     voice: aai-jane
   vad:
     engine: silero
-    start_secs: 0.2
-    stop_secs: 0.2
-    min_volume: 0.6
+    start_secs: 0.15
+    stop_secs: 0.15
+    min_volume: 0.35
   turn_detection:
     analyzer: local_smart_turn_v3
-    min_words_to_start: 2
+    smart_turn_stop_secs: 1.0
+    min_words_to_start: 1
     allow_interruptions: true
-    mute_until_first_bot_complete: true
+    mute_until_first_bot_complete: false
     mute_during_function_call: true
   transport:
     type: small_webrtc

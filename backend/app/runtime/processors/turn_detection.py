@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pipecat.audio.turn.smart_turn.base_smart_turn import SmartTurnParams
 from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
 from pipecat.processors.aggregators.llm_response_universal import LLMUserAggregatorParams
 from pipecat.turns.user_mute import (
@@ -23,7 +24,13 @@ def build_user_aggregator_params(
     """Build LLMUserAggregatorParams with Silero VAD + Local Smart Turn v3."""
     vad = build_vad_analyzer(vad_config)
     start_strategies = [MinWordsUserTurnStartStrategy(min_words=turn_config.min_words_to_start)]
-    stop_strategies = [TurnAnalyzerUserTurnStopStrategy(turn_analyzer=LocalSmartTurnAnalyzerV3())]
+    smart_turn = LocalSmartTurnAnalyzerV3(
+        params=SmartTurnParams(
+            stop_secs=turn_config.smart_turn_stop_secs,
+            pre_speech_ms=300,
+        )
+    )
+    stop_strategies = [TurnAnalyzerUserTurnStopStrategy(turn_analyzer=smart_turn)]
 
     mute_strategies = []
     if turn_config.mute_until_first_bot_complete:

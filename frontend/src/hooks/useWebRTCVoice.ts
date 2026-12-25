@@ -43,7 +43,14 @@ export function useWebRTCVoice(onSessionStarted?: (sessionId: string) => void) {
     setState("connecting");
 
     try {
-      const localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      const localStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+        video: false,
+      });
       streamRef.current = localStream;
 
       const pc = new RTCPeerConnection({
@@ -54,9 +61,14 @@ export function useWebRTCVoice(onSessionStarted?: (sessionId: string) => void) {
       localStream.getAudioTracks().forEach((track) => pc.addTrack(track, localStream));
 
       pc.ontrack = (event) => {
-        if (audioRef.current && event.streams[0]) {
-          audioRef.current.srcObject = event.streams[0];
-          void audioRef.current.play().catch(() => {});
+        if (audioRef.current) {
+          const remoteStream = event.streams[0] ?? new MediaStream([event.track]);
+          audioRef.current.srcObject = remoteStream;
+          audioRef.current.muted = false;
+          audioRef.current.volume = 1.0;
+          void audioRef.current.play().catch((err) => {
+            console.warn("Remote audio autoplay blocked:", err);
+          });
           setState("speaking");
         }
       };
