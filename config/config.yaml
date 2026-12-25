@@ -1,0 +1,71 @@
+app:
+  name: novamart-voice-ai
+  agent_name: AVA
+  retailer: NovaMart
+  version: 0.1.0
+  environment: development
+  host: 127.0.0.1
+  port: 8000
+  cors_origins:
+    - http://localhost:5173
+    - http://127.0.0.1:5173
+
+database:
+  url: sqlite+aiosqlite:///./data/novamart.db
+  echo: false
+  seed_on_startup: true
+
+voice:
+  stt:
+    provider: cartesia
+    service: CartesiaSTTService
+    model: ink-whisper
+    language: en
+    min_volume: 0.6
+    max_silence_duration_secs: 0.5
+  tts:
+    provider: assemblyai
+    service: AssemblyAITTSService
+    model: assemblyai-tts-1-1
+    voice: aai-jane
+  vad:
+    engine: silero
+    start_secs: 0.2
+    stop_secs: 0.2
+    min_volume: 0.6
+  turn_detection:
+    analyzer: local_smart_turn_v3
+    min_words_to_start: 2
+    allow_interruptions: true
+    mute_until_first_bot_complete: true
+    mute_during_function_call: true
+  transport:
+    type: small_webrtc
+    audio_in_sample_rate: 16000
+    audio_out_sample_rate: 24000
+
+llm:
+  provider: openai
+  integration: langchain
+  model: gpt-4o-mini
+  temperature: 0.3
+  streaming: true
+  max_tokens: 512
+
+agent:
+  persona: >
+    You are AVA, a warm, concise, and knowledgeable customer service executive
+    for NovaMart, an electronics retailer selling laptops, smartphones, tablets,
+    headphones, smartwatches, and computer accessories. Always check real-time
+    inventory and prices via tools before confirming availability, quotes, or
+    order actions.
+  max_tool_iterations: 6
+  memory_window_messages: 20
+
+observability:
+  log_level: INFO
+  json_logs: false
+  capture_transcripts: true
+  capture_frame_metrics: true
+  capture_tool_calls: true
+
