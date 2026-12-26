@@ -2,6 +2,8 @@
 
 ## 1. System Overview
 
+![NovaMart Voice AI Platform (AVA) — System Architecture](./docs/architecture.png)
+
 ```mermaid
 flowchart LR
     User["Customer Browser (React + RTVI + WebRTC)"] <-->|"Audio / Data Channel"| Transport["SmallWebRTC Transport (Pipecat)"]
